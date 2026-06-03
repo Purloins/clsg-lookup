@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLSG Season 8 — Team Lookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0a0c10;
+    --surface:   #111418;
+    --card:      #181c22;
+    --border:    #252a33;
+    --accent:    #4f9eff;
+    --accent2:   #ff4f6d;
+    --accent3:   #b36eff;
+    --text:      #e8eaf0;
+    --muted:     #6b7280;
+    --tag-ite:   #fbbf24;
+    --tag-jc:    #34d399;
+    --tag-poly:  #60a5fa;
+    --tag-uni:   #c084fc;
+    --tag-other: #94a3b8;
+    --qual:      #fb923c;
+    --direct:    #4ade80;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background grid ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(79,158,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,158,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative; z-index: 10;
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-row {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .logo-diamond {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    transform: rotate(45deg);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: .9rem;
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .04em;
+  }
+
+  /* ── Game tabs ── */
+  .tabs {
+    display: flex; gap: 0;
+    justify-content: center;
+    margin: 28px auto 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    width: fit-content;
+    max-width: 90vw;
+  }
+
+  .tab {
+    padding: 10px 28px;
+    cursor: pointer;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--muted);
+    transition: all .2s;
+    border: none; background: none;
+    font-family: 'Syne', sans-serif;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .tab[data-game="mlbb"].active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .tab[data-game="valo"].active { color: var(--accent2); border-bottom: 2px solid var(--accent2); }
+  .tab[data-game="sf6"].active  { color: var(--accent3); border-bottom: 2px solid var(--accent3); }
+
+  /* ── Search ── */
+  .search-wrap {
+    position: relative; z-index: 10;
+    max-width: 560px;
+    margin: 32px auto 0;
+    padding: 0 20px;
+  }
+
+  .search-icon {
+    position: absolute; left: 36px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 1rem;
+  }
+
+  #search {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px 14px 44px;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: 'Syne', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  #search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,158,255,.12);
+  }
+
+  #search::placeholder { color: var(--muted); }
+
+  /* ── Filter chips ── */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center;
+    max-width: 700px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+    position: relative; z-index: 10;
+  }
+
+  .chip {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all .15s;
+    font-family: 'Syne', sans-serif;
+    background: var(--surface);
+    color: var(--muted);
+    border-color: var(--border);
+  }
+
+  .chip:hover { color: var(--text); }
+  .chip.active { color: #000; border-color: transparent; }
+  .chip[data-filter="all"].active          { background: var(--text); }
+  .chip[data-filter="Institute of Technical Education"].active { background: var(--tag-ite); }
+  .chip[data-filter="Junior College"].active { background: var(--tag-jc); }
+  .chip[data-filter="Polytechnic"].active  { background: var(--tag-poly); }
+  .chip[data-filter="University"].active   { background: var(--tag-uni); }
+
+  /* ── Results count ── */
+  .results-meta {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: .78rem;
+    color: var(--muted);
+    margin: 20px 0 4px;
+    position: relative; z-index: 10;
+  }
+
+  /* ── Main grid ── */
+  main {
+    position: relative; z-index: 10;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 20px 80px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── Team card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    cursor: pointer;
+    animation: fadeUp .3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(79,158,255,.35);
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+
+  .card.valo:hover  { border-color: rgba(255,79,109,.35); }
+  .card.sf6:hover   { border-color: rgba(179,110,255,.35); }
+
+  .card-header {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+
+  .team-name {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .card.mlbb .team-name { color: var(--accent); }
+  .card.valo .team-name { color: var(--accent2); }
+  .card.sf6 .team-name  { color: var(--accent3); }
+
+  .school-tag {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .school-tag.ite   { background: rgba(251,191,36,.15);  color: var(--tag-ite); }
+  .school-tag.jc    { background: rgba(52,211,153,.15);  color: var(--tag-jc); }
+  .school-tag.poly  { background: rgba(96,165,250,.15);  color: var(--tag-poly); }
+  .school-tag.uni   { background: rgba(192,132,252,.15); color: var(--tag-uni); }
+  .school-tag.other { background: rgba(148,163,184,.15); color: var(--tag-other); }
+
+  .school-name {
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+
+  .status-badge.qualifier {
+    background: rgba(251,146,60,.1);
+    color: var(--qual);
+    border: 1px solid rgba(251,146,60,.2);
+  }
+
+  .status-badge.direct {
+    background: rgba(74,222,128,.1);
+    color: var(--direct);
+    border: 1px solid rgba(74,222,128,.2);
+  }
+
+  .status-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+
+  /* ── Players list ── */
+  .players {
+    padding: 12px 18px 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  .player-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .player-role {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--muted);
+    width: 76px;
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  .player-role.leader { color: #fbbf24; }
+
+  .player-name {
+    font-size: .82rem;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player-ign {
+    font-size: .72rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    flex-shrink: 0;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* SF6 solo card */
+  .solo-card .team-name { font-size: .95rem; }
+
+  /* ── Empty state ── */
+  .empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .empty p { font-size: .85rem; }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+    .tab  { padding: 10px 18px; font-size: .8rem; }
+    .player-ign { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo-diamond"></div>
+    <h1>CLSG <span>Season 8</span></h1>
+    <div class="logo-diamond"></div>
+  </div>
+  <p class="subtitle">CAMPUS LEGENDS SINGAPORE · TEAM LOOKUP</p>
+
+  <div class="tabs">
+    <button class="tab active" data-game="mlbb">MLBB</button>
+    <button class="tab" data-game="valo">VALORANT</button>
+    <button class="tab" data-game="sf6">SF6</button>
+  </div>
+</header>
+
+<div class="search-wrap">
+  <span class="search-icon">⌕</span>
+  <input id="search" type="search" placeholder="Search team name, player, IGN or school…" autocomplete="off" spellcheck="false">
+</div>
+
+<div class="filters">
+  <button class="chip active" data-filter="all">All</button>
+  <button class="chip" data-filter="Institute of Technical Education">ITE</button>
+  <button class="chip" data-filter="Junior College">JC</button>
+  <button class="chip" data-filter="Polytechnic">Poly</button>
+  <button class="chip" data-filter="University">University</button>
+</div>
+
+<p class="results-meta" id="results-meta"></p>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<script>
+const DATA = {"mlbb": [{"team": "VIND1CATE", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Yeo Qianwen Amanda", "ign": "N0gget"}, {"role": "Player 2", "name": "Hurwitz Ho Jer Jin", "ign": "Strangethings"}, {"role": "Player 3", "name": "Tan Sze Yeow", "ign": "Super Jayy"}, {"role": "Player 4", "name": "Branden Lee Zi Qian", "ign": "Boogemon"}, {"role": "Player 5", "name": "Jerome Geow Yi Xuan", "ign": "DestroyerXenon"}]}, {"team": "Feet", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Yeo Chun Kai Jason", "ign": "hypochondriac."}, {"role": "Player 2", "name": "Ng Jing Yang", "ign": "Rimuru."}, {"role": "Player 3", "name": "Meldric Yap Kai Ho", "ign": "Riser"}, {"role": "Player 4", "name": "Yeo Yi Rui", "ign": "༺ʟᴜʟᴜ°"}, {"role": "Player 5", "name": "Lim Jing En Bryan", "ign": "一诺"}]}, {"team": "Timmy Tuffknucklezz", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Teng Zheng Kai", "ign": "iwillkillu"}, {"role": "Player 2", "name": "Watt Bing Heng", "ign": "whodecidedthat_676"}, {"role": "Player 3", "name": "Herrick Koh Yu Peng", "ign": "Playerlolman"}, {"role": "Player 4", "name": "Koh Kai Yi Timothy", "ign": "t1m._."}, {"role": "Player 5", "name": "Liew Zhen Feng", "ign": "lanjiao"}]}, {"team": "6ix7even", "school": "ITE College West", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Chong jun hao", "ign": "Fucjun h"}, {"role": "Player 2", "name": "Addy putra bin roslan", "ign": "Dy.Karamoy"}, {"role": "Player 3", "name": "dominique dua jun xiang", "ign": "Super zynn"}, {"role": "Player 4", "name": "lim ming yu", "ign": "—永远爱你"}, {"role": "Player 5", "name": "Raj kumar maulana", "ign": "Rasellzyy.."}]}, {"team": "35% Burmese ESports", "school": "Singapore Polytechnic (SP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Akmal Hakim Bin Azhar", "ign": "MajidN00B"}, {"role": "Player 2", "name": "Khant Min Nyo @ Khant Kyi Zaw", "ign": "Myusernamesthis"}, {"role": "Player 3", "name": "Eant Kaung Paing", "ign": "Y1 Manchester"}, {"role": "Player 4", "name": "Lee Zi Jun", "ign": "nubguyzj"}, {"role": "Player 5", "name": "Chee Meng Yang", "ign": "Diddy Overlord"}]}, {"team": "chillax", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Yang Wenfang", "ign": "ANNIE"}, {"role": "Player 2", "name": "Bryan Tock Yong Jun", "ign": "lol シ"}, {"role": "Player 3", "name": "Austen Low Hao Xin", "ign": "Austenalter"}, {"role": "Player 4", "name": "Darren Koh Jing Xuan", "ign": "95gamer"}, {"role": "Player 5", "name": "Benson Liang Xianghe", "ign": "Benkz"}]}, {"team": "Lee Ye Yint Hein Kmkl", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ye Yint Hein", "ign": "Kage"}, {"role": "Player 2", "name": "Shine Nay Thway", "ign": "Super Shine"}, {"role": "Player 3", "name": "Pyae That", "ign": "Nothing  2 say"}, {"role": "Player 4", "name": "Phone Myat Aung", "ign": "Moshi"}, {"role": "Player 5", "name": "Aung Hpone Pyaye", "ign": "澪"}]}, {"team": "NTUsiastic", "school": "Nanyang Technological University (NTU)", "school_type": "University", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ashton Lim Yu Xuan", "ign": "ASHY"}, {"role": "Player 2", "name": "Devano Dyjee Vicolla", "ign": "P I N K Y C O N G"}, {"role": "Player 3", "name": "Jonathan Chan Jun Jie", "ign": "mango sorbet"}, {"role": "Player 4", "name": "Joyce Ng Shi Han", "ign": "sweet like honey"}, {"role": "Player 5", "name": "Victor Soh Wen Xu", "ign": "victorr"}]}, {"team": "prism", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Muhammad Masrizq Rizwaan Bin Maswandi", "ign": "ᴍᴀsᴘᴇᴀʀ."}, {"role": "Player 2", "name": "Chen Xue Qi Celeste", "ign": "SnowBallz_q"}, {"role": "Player 3", "name": "Lee Yean Ying", "ign": "misa"}, {"role": "Player 4", "name": "Teo zhi loong christian", "ign": "ᴍᴀɢɴᴜs."}, {"role": "Player 5", "name": "Muhammad Aris Putra Bin Shamsul", "ign": "sʜɪɪɴᴀ."}]}, {"team": "Tryoni", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Chia Dian Ye Cayden", "ign": "casey :p"}, {"role": "Player 2", "name": "Lim Jun Yuan", "ign": "Jok3s"}, {"role": "Player 3", "name": "Yip Yu Kynn", "ign": "Kiyoshi"}, {"role": "Player 4", "name": "Kayden Hoon Yong Jun", "ign": "K@y."}, {"role": "Player 5", "name": "Lenz Tan Yu Xuan", "ign": "ketchupwithjesus"}]}, {"team": "Overworked Underpaid", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Austin Koh Seng Kiat", "ign": "Cloffs"}, {"role": "Player 2", "name": "Tan Hao Jer Keith", "ign": "Ovyy"}, {"role": "Player 3", "name": "Moh Cui Kang", "ign": "Chronos|•神"}, {"role": "Player 4", "name": "Nathan Heng Yong Jun", "ign": "Reborn"}, {"role": "Player 5", "name": "Chan Chao Jun", "ign": "choojun"}]}, {"team": "Team Femboys", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Jovan yin zhi yong", "ign": "ッcαɴcεʀメʏ"}, {"role": "Player 2", "name": "Choy Man Wai Chloe", "ign": "Søvereign"}, {"role": "Player 3", "name": "Xavier Ng", "ign": "Happy Ducky :3"}, {"role": "Player 4", "name": "Damien Cheng Boon Huang", "ign": "L0BST4"}, {"role": "Player 5", "name": "Caden Ong Yan Han", "ign": "Just Pretend."}]}, {"team": "tjail", "school": "Temasek Junior College", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Chloe Teo Kai Shan", "ign": "cheols."}, {"role": "Player 2", "name": "Foo Zhi Hao", "ign": "Xalt"}, {"role": "Player 3", "name": "Lim Yu Da", "ign": "qwerty159"}, {"role": "Player 4", "name": "Bradley Koh Zheng Jie", "ign": "bread"}, {"role": "Player 5", "name": "Chua Zhee Yu Xan", "ign": "Darkslayer"}]}, {"team": "YU HUI", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Lim Yi Heng", "ign": "CZPS"}, {"role": "Player 2", "name": "Maitri Tay Kwang Yu", "ign": "Yeethunter"}, {"role": "Player 3", "name": "Travis Tan Li Chuan", "ign": "SenpaiRuby"}, {"role": "Player 4", "name": "Toh Yu Hui", "ign": "Blobby"}, {"role": "Player 5", "name": "Joshua Ooi Kang Yu", "ign": "notJosh"}]}, {"team": "Bomba Kumar", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Afhar Bin Abdul Halim", "ign": "AFHAR"}, {"role": "Player 2", "name": "Chaim Zhe Ming Keiron", "ign": "GYAT"}, {"role": "Player 3", "name": "Ong Xing Fen", "ign": "AETHER"}, {"role": "Player 4", "name": "Joshua Sunil", "ign": "AlleyBoss"}, {"role": "Player 5", "name": "Vincent Gan", "ign": "liabl3"}]}, {"team": "FLJR MY KING", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "LEE FABIAN", "ign": "eori worst"}, {"role": "Player 2", "name": "CHEONG CHU HAO", "ign": "chu6"}, {"role": "Player 3", "name": "YAP EE WERN", "ign": "eewernn"}, {"role": "Player 4", "name": "RAY POH", "ign": "Wanna be next to you"}, {"role": "Player 5", "name": "fabian ler jing rui", "ign": "fljr"}]}, {"team": "Sky Kings", "school": "NUS High School of Mathematics & Science", "school_type": "Junior College", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Wu Joye", "ign": "Miya TikTok@4503"}, {"role": "Player 2", "name": "Lim Kai Ler", "ign": "Miller"}, {"role": "Player 3", "name": "Hein Htet Phyo", "ign": "FallenTable"}, {"role": "Player 4", "name": "Yang Shuhan", "ign": "evil duck"}, {"role": "Player 5", "name": "Ethan Oh Yuu Haeng(Hu Yuheng)", "ign": "Aᴘᴏllᴏㅤ♪"}]}, {"team": "DHS", "school": "Dunman High School (Junior College)", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Loo Jie Rui Gareth", "ign": "FireNinjaGA"}, {"role": "Player 2", "name": "Ng Jing Yang", "ign": "Sheppy"}, {"role": "Player 3", "name": "Oon Cheaung Qi", "ign": "ƈq."}, {"role": "Player 4", "name": "Low Shi Jia", "ign": "shi"}, {"role": "Player 5", "name": "Lai En Xu Jayden", "ign": "Jayyy."}]}, {"team": "PEC", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Muhammad Izz Danish Bin Mohamed Khasman", "ign": "Izzotope"}, {"role": "Player 2", "name": "Goh Kai Xuan Max", "ign": "Gauss Prime"}, {"role": "Player 3", "name": "Matthias Wong Kai Jie", "ign": "mio haimiya"}, {"role": "Player 4", "name": "Marc Arthy Ong Boon Siang", "ign": "Harambee 2.0"}, {"role": "Player 5", "name": "Jayden Chong", "ign": "JAYTRIX"}]}, {"team": "MacAndCheese BANGBANG sauce", "school": "Tampines Meridian Junior College", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Jaron Wong Ye Xiang", "ign": "ISHOWDIH X GOONING"}, {"role": "Player 2", "name": "Zhang Yayan", "ign": "L'amòur ron"}, {"role": "Player 3", "name": "AHMAD HASAN ARI", "ign": "HYFENZZZ."}, {"role": "Player 4", "name": "Andy Jiang Weilong", "ign": "milkypoopy"}, {"role": "Player 5", "name": "Liew Cheng Xi", "ign": "SlayedByDog2"}]}, {"team": "Maxxx Chou", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Jeffrey Lee Jun Jie", "ign": "Close To God"}, {"role": "Player 2", "name": "Siah Shao Feng", "ign": "Tired."}, {"role": "Player 3", "name": "JAYDEN WONG TING JUN", "ign": "twirlll"}, {"role": "Player 4", "name": "Siau zhi xian", "ign": "twirlll likes dihhh"}, {"role": "Player 5", "name": "Chew Thien En Adriel", "ign": "ᴍɪʟo pᴇɴɢuin"}]}, {"team": "SUTD", "school": "Singapore University of Technology and Design (SUTD)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Jayden Lawi", "ign": "Jlunkown"}, {"role": "Player 2", "name": "Lim Zhong Ping", "ign": "ZERO"}, {"role": "Player 3", "name": "Ng Yen Khye", "ign": "Xell"}, {"role": "Player 4", "name": "TEO KHIN MENG MATTHEW", "ign": "dve| Matt"}, {"role": "Player 5", "name": "Steward Yeo", "ign": "Stewy"}]}, {"team": "The Fatui Harbringers", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Tow Kai Xuan", "ign": "boku cinnamoroll!"}, {"role": "Player 2", "name": "andrew fong jun kang", "ign": "prime.tzuyutzy?"}, {"role": "Player 3", "name": "Chin Yin Kek", "ign": "fyyt"}, {"role": "Player 4", "name": "Muhammad Zulkifli Bin Suhaimi", "ign": "ιɴѕтιɴᴄтシ"}, {"role": "Player 5", "name": "Tan Le Yang Ezekiel", "ign": "Dumber"}]}, {"team": "LEGEND", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Americ chan Jun hong", "ign": "• K I S E K Y •"}, {"role": "Player 2", "name": "Mohamad rayyan Shan bin Mohamad hanafia", "ign": "XenL x HOUND969"}, {"role": "Player 3", "name": "Tan Zhi En, Adwin", "ign": "Toz12a"}, {"role": "Player 4", "name": "Koh Meng yang", "ign": "小国王"}, {"role": "Player 5", "name": "Chloe Ng Shi Ying", "ign": "Rin"}]}, {"team": "Oblivion", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Tang Kai Xiang Raphael", "ign": "Kikongel"}, {"role": "Player 2", "name": "Jadon Tan Hong Yu", "ign": "satorus"}, {"role": "Player 3", "name": "Teo Eik Khai, Brian (Zhang Yikai)", "ign": "KING KNOX."}, {"role": "Player 4", "name": "Delaine Chin Jia En", "ign": "dcje_"}, {"role": "Player 5", "name": "Goh Ee Yuin, Charmaine", "ign": "空•Cgey_Geyc"}]}, {"team": "Darkest System", "school": "Yishun Innova Junior College", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Kenchi Neo", "ign": "Kimchi Kenchi"}, {"role": "Player 2", "name": "Bhavanam Pavan Sai suhas", "ign": "Sostritch"}, {"role": "Player 3", "name": "Cheung Yi Kai", "ign": "CrypticKing"}, {"role": "Player 4", "name": "Looi Zhi Xuan Derek", "ign": "evilwins"}, {"role": "Player 5", "name": "Gevenia Khoo", "ign": "Gev :p"}]}, {"team": "mdm choy's warriors", "school": "River Valley High School (Junior College)", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Boo Yi Xuan", "ign": "lynx iya?!"}, {"role": "Player 2", "name": "Kayden Tan Zi Heng", "ign": "kimchi"}, {"role": "Player 3", "name": "Daven Chua Zhuo Cheng", "ign": "Timothy Tan 小明"}, {"role": "Player 4", "name": "Yue Jiajun", "ign": "marcy"}, {"role": "Player 5", "name": "Chan Zhun Yee Zane", "ign": "Invar"}]}, {"team": "Temu Onic", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ye liyuan", "ign": "Temu Kelra."}, {"role": "Player 2", "name": "Bryan liew zen hee", "ign": "Temu Kairi."}, {"role": "Player 3", "name": "Tay kai yang", "ign": "Temu Kiboy."}, {"role": "Player 4", "name": "Choy Yee Bai", "ign": "Temu Sanz."}, {"role": "Player 5", "name": "Damien Lee", "ign": "Axo."}]}, {"team": "L'Cream Esports", "school": "Nanyang Technological University (NTU)", "school_type": "University", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Chng Sheng Jie", "ign": "Standin.Miracle-"}, {"role": "Player 2", "name": "Chew Jing Sing", "ign": "CreamonShikii"}, {"role": "Player 3", "name": "Goh Ruo Xuan", "ign": "CrayonShikii"}, {"role": "Player 4", "name": "Low Guan Wen", "ign": "LgwenxD"}, {"role": "Player 5", "name": "Yeap Yi Xian", "ign": "negaman."}]}, {"team": "KAK2W", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "SIM KAEDEN", "ign": "@str0"}, {"role": "Player 2", "name": "PANG WEI JIN", "ign": "ʷᵉⁱʲˣⁿⁿ"}, {"role": "Player 3", "name": "KIEFER CHEN YUXUAN", "ign": "almond"}, {"role": "Player 4", "name": "LAM MUN CI ALICIA", "ign": "LavieLyy@0405:)"}, {"role": "Player 5", "name": "HENG WAY SHAW", "ign": "王王王"}]}, {"team": "Team Solid", "school": "NUS High School of Mathematics & Science", "school_type": "Junior College", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ng Hao Xuan", "ign": "HX_2344"}, {"role": "Player 2", "name": "Yap Kien Hong", "ign": "KHBrawl39"}, {"role": "Player 3", "name": "Goh Zhi Bin Jerryl", "ign": "bujianle"}, {"role": "Player 4", "name": "Raeden Tan Hong Rui (Chen Hongrui)", "ign": "randomperson123"}, {"role": "Player 5", "name": "Ang Jin Xing", "ign": "Kanbujian"}]}, {"team": "ONE LAST RIDEEE", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "lincoln tay", "ign": "penguinnnnnn"}, {"role": "Player 2", "name": "tay wei xun shawn", "ign": "durian waffle"}, {"role": "Player 3", "name": "samuel bay yi kai", "ign": "SuperSam"}, {"role": "Player 4", "name": "justin lew shao-yi", "ign": "Sephra!"}, {"role": "Player 5", "name": "aloysius loh wai jung", "ign": "Aloy."}]}, {"team": "Team Starlium", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Naier Xie", "ign": "Phoenix"}, {"role": "Player 2", "name": "KYAW MYINT MYAT", "ign": "k1anqt"}, {"role": "Player 3", "name": "Aurelia Zhou Mingyi", "ign": "r._.rreliaaa"}, {"role": "Player 4", "name": "Marcus Mah En Hao", "ign": "Mystical Gao"}, {"role": "Player 5", "name": "Alfred Loh yu heng", "ign": "bleh"}]}, {"team": "Scuba", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Khoo Qi Jun Gyan", "ign": "爱| ʟᴏɴᴇʀツ"}, {"role": "Player 2", "name": "Sujata fock", "ign": "Guilty as sin ?"}, {"role": "Player 3", "name": "Kong Wei Jie", "ign": "Shinra Tensei ?"}, {"role": "Player 4", "name": "Jerrel Soo Sze Yang", "ign": "szyyqt.ᐟ"}, {"role": "Player 5", "name": "Syesha Lim Miyi", "ign": "syiorii."}]}, {"team": "Necrosis", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "remy adrian seet bin firdaus seet", "ign": "Remzyy."}, {"role": "Player 2", "name": "casper ng yong heng", "ign": "Hakari"}, {"role": "Player 3", "name": "Vanness Cheng", "ign": "cin"}, {"role": "Player 4", "name": "Shazani Ryan Bin Abdullah", "ign": "szntrix"}, {"role": "Player 5", "name": "Javier chew", "ign": "CHEWY"}]}, {"team": "Vanguard Five", "school": "ITE College West", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ho yi long ken", "ign": "Hoshino"}, {"role": "Player 2", "name": "Isaac Low", "ign": "BPIYA"}, {"role": "Player 3", "name": "Mindy tan jing ting", "ign": "海绵宝宝:min<3"}, {"role": "Player 4", "name": "Hoo Sheng Feng Carl", "ign": "end."}, {"role": "Player 5", "name": "Cheng Wee Kiat", "ign": "zenos18"}]}, {"team": "Kyushu Fan Club", "school": "Singapore Polytechnic (SP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Lee Ming Xuan Ron", "ign": "ronnn"}, {"role": "Player 2", "name": "Goh Leslie", "ign": "Kyushu"}, {"role": "Player 3", "name": "Yong Jia Hang", "ign": "VEN 10"}, {"role": "Player 4", "name": "Lee Wen Jun", "ign": "June?"}, {"role": "Player 5", "name": "Eason", "ign": "Hynnie"}]}, {"team": "ngjiale", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Tay Yuan Rong Ryan", "ign": "Ryzen"}, {"role": "Player 2", "name": "Zachary Ng Jia Le", "ign": "zac"}, {"role": "Player 3", "name": "Lucas Tok Kai Jun", "ign": "kaiijunn"}, {"role": "Player 4", "name": "Ryan Tan Le An", "ign": "IronRyan"}, {"role": "Player 5", "name": "Ng Jia Le Kiyaan", "ign": "pudding’s goodboy"}]}, {"team": "Psychosis eSports", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "THIHA LIN TUN", "ign": "GiLahScopE."}, {"role": "Player 2", "name": "PHYO MIN KHANT", "ign": "Lynixメ"}, {"role": "Player 3", "name": "SWAN HTET LINN", "ign": "To_Xiq"}, {"role": "Player 4", "name": "CHANN MYAE THANSIN", "ign": "meliora"}, {"role": "Player 5", "name": "WIN HTIKE AUNG", "ign": "Americano."}]}, {"team": "team vitality", "school": "ITE College West", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Woo Zhi Yuan", "ign": "ᴠᴇʟʀᴀɪɴ°"}, {"role": "Player 2", "name": "Dameg Seth Elijah Bringas", "ign": "ᴇʟɪ."}, {"role": "Player 3", "name": "Wong Yong Kang Samuel", "ign": ".samsam"}, {"role": "Player 4", "name": "Teo Wei Jun", "ign": "*~우주_WJ~*•"}, {"role": "Player 5", "name": "joanne leong jia en", "ign": "善、ᴊᴏ ۶ৎ."}]}, {"team": "NUS", "school": "National University of Singapore (NUS)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Li Jiaen", "ign": "silent."}, {"role": "Player 2", "name": "David Joshua Sudartha", "ign": "BHEAU"}, {"role": "Player 3", "name": "Ryan Ngau Cheng Xuan", "ign": "Creo meow."}, {"role": "Player 4", "name": "Chan Wei Wen Kevin", "ign": "Alutare"}, {"role": "Player 5", "name": "Ng Quan De", "ign": "Qd x love"}]}, {"team": "boom boom", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Tan Shang Ren", "ign": "Sinisterup"}, {"role": "Player 2", "name": "Eric Tu Jia Xin", "ign": "Keemo."}, {"role": "Player 3", "name": "Poo Shao Jie", "ign": "Dɪsᴄɪᴘʟᴇツ"}, {"role": "Player 4", "name": "Zheng Haozhe", "ign": "HaoJi"}, {"role": "Player 5", "name": "Huang Jingxuan Shayn", "ign": "loonatic"}]}, {"team": "SUSSpects", "school": "Singapore University of Social Sciences (SUSS)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Kam Min Feng Glenn", "ign": "SlimeyG"}, {"role": "Player 2", "name": "Xin Pin Ow Yong", "ign": "Sapu"}, {"role": "Player 3", "name": "Haw Qi Le", "ign": "Zan."}, {"role": "Player 4", "name": "Ethaniel Jaswan", "ign": "EggZeeMa"}, {"role": "Player 5", "name": "Tang Wan Kit Bridget", "ign": "вяïєα"}]}, {"team": "Skem esports", "school": "ITE College West", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Chua Jun Sheng", "ign": "j, jun ‹3"}, {"role": "Player 2", "name": "Beeziqi", "ign": "retrigap"}, {"role": "Player 3", "name": "Gerrard yew Jie rui", "ign": "sajo200708"}, {"role": "Player 4", "name": "Teh Chang Jun Jayden", "ign": "skemri"}, {"role": "Player 5", "name": "warren ng sheng xiang", "ign": "SPICY"}]}, {"team": "Team Invidia_", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "THI HAN", "ign": "seiyaaa"}, {"role": "Player 2", "name": "Kaung Min Htet", "ign": "Dresden"}, {"role": "Player 3", "name": "Sue Sha Aung", "ign": "piko_o"}, {"role": "Player 4", "name": "Kyaw Zin Linn", "ign": "Kei."}, {"role": "Player 5", "name": "Karis Goh", "ign": "红豆"}]}, {"team": "Fischerfreud", "school": "ITE College East", "school_type": "Institute of Technical Education", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Marissa Jia Hui Di Guglielmo", "ign": "mars_choco2020"}, {"role": "Player 2", "name": "Elisa Phng Ti Ting", "ign": "オードリー猫"}, {"role": "Player 3", "name": "Dinie Adriana binte redzwan", "ign": "яυмι ハニー"}, {"role": "Player 4", "name": "Enzo Shin", "ign": "Kyr Still Learning."}, {"role": "Player 5", "name": "Dylan Eng Tian Le", "ign": "dyzo."}]}, {"team": "Funtustic five", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Toh Chee Long", "ign": "Desolation Void"}, {"role": "Player 2", "name": "Yong Le Tian", "ign": "yonglt"}, {"role": "Player 3", "name": "Thant Thurain Tun", "ign": "GOATIE"}, {"role": "Player 4", "name": "Khloe Teo Yu Wen", "ign": "ᶦᶜᵉKhloe"}, {"role": "Player 5", "name": "Toh Jun Xiang", "ign": "tjx859"}]}, {"team": "Low Expectations", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Weng Ming Kai", "ign": "ᴠᴀʟᴋʏʀɪᴇ"}, {"role": "Player 2", "name": "Ng Kai Kiat", "ign": "DIDDYBLUDCALCULATOR"}, {"role": "Player 3", "name": "Dave Lee Zheng Feng", "ign": "Sampleless"}, {"role": "Player 4", "name": "Pierro Lim Kai Jun", "ign": "KiLL3rM@cHiNe"}, {"role": "Player 5", "name": "Tan Sze Yeow", "ign": "Super Jayy"}]}, {"team": "pes f warriors", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ethan Aloysius Ang Shao Feng", "ign": "vel?!"}, {"role": "Player 2", "name": "Aaron Yeo", "ign": "KING aaron"}, {"role": "Player 3", "name": "Jun Wei", "ign": "eloque uchiha"}, {"role": "Player 4", "name": "Jovan Choo", "ign": "Alconn"}, {"role": "Player 5", "name": "Ryan Firyansyah Bin Sutrisno", "ign": ".el chokolat"}]}, {"team": "Orange Ezlink Warriors", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "varner lim yong qi", "ign": "varner is hungry"}, {"role": "Player 2", "name": "Nabil Haidar", "ign": "KAIRIII"}, {"role": "Player 3", "name": "Chong Kai Yu", "ign": "unXpected_"}, {"role": "Player 4", "name": "Kyle lim You Chao", "ign": "popguy19"}, {"role": "Player 5", "name": "Wang Yizhi", "ign": "Carlos Alcaraz"}]}, {"team": "bongqt & friends", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "tee kai zhang dominic", "ign": "SKIBIDI dom"}, {"role": "Player 2", "name": "Seng Jibang", "ign": "Bong"}, {"role": "Player 3", "name": "Neo Jia Xuan Reigner", "ign": "reii"}, {"role": "Player 4", "name": "lai yin jie", "ign": "Misery."}, {"role": "Player 5", "name": "low cheng yi", "ign": "cyno"}]}, {"team": "Team Yandao", "school": "Singapore Institute of Technology (SIT)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Tenh Wei Liang", "ign": "Poisonboy"}, {"role": "Player 2", "name": "IZZ NURHAQIM BIN JOHAN", "ign": "hellomynameizz"}, {"role": "Player 3", "name": "Lim Si Yuan", "ign": "SUPERSY"}, {"role": "Player 4", "name": "Chua Qi Xian Darren", "ign": "meepok"}, {"role": "Player 5", "name": "Muhammad Haziq Bin Yusof", "ign": "Addict2Owned"}]}, {"team": "Miracle Gen", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ho Khin Fai", "ign": "SleepyButSneaky"}, {"role": "Player 2", "name": "Stazer Wee", "ign": "reportmm"}, {"role": "Player 3", "name": "Boh jung siang jayden", "ign": "kaze."}, {"role": "Player 4", "name": "Rex Chan Zi Heng", "ign": "Antigold"}, {"role": "Player 5", "name": "dylan xie guang xiang", "ign": "Zaphqt"}]}, {"team": "tp team", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Tan Yu Hong", "ign": "káiser小辣!"}, {"role": "Player 2", "name": "Naeem Shaik", "ign": "Grand Regent Burn"}, {"role": "Player 3", "name": "See Shao Jie Calvin", "ign": "cal kyórii"}, {"role": "Player 4", "name": "Javier Leong", "ign": "javierskieee"}, {"role": "Player 5", "name": "Lim Jun Wei Aloysius", "ign": "crayon"}]}], "valo": [{"team": "Arron’s E-kittens", "school": "ITE College East", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Bennett Lim", "ign": "FCN bennett#1502"}, {"role": "Player 2", "name": "Kenneth Lee jun qi", "ign": "KKKKKKKKKKKKKKK #hii"}, {"role": "Player 3", "name": "tay de rong", "ign": "mobilegamings#God"}, {"role": "Player 4", "name": "heinrich Chee", "ign": "Da kyoshi#clown"}, {"role": "Player 5", "name": "Arron Ang yi Ren", "ign": "Ron#huh"}]}, {"team": "Year1", "school": "ITE College East", "school_type": "Institute of Technical Education", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Jay Loh Yue Han", "ign": "Jayloh7 riot id: newyorkcity#jloh7"}, {"role": "Player 2", "name": "Pascual Jaedon David Pastor", "ign": "davbomb#lwk"}, {"role": "Player 3", "name": "Dian Aqeel bin Muhammad Dian khudhairi", "ign": "oolidh would yah#sai十九"}, {"role": "Player 4", "name": "Muhammad Nafiz Bin Khamis", "ign": "Aubrey33#SLW44"}, {"role": "Player 5", "name": "Josiah Hoo Wee Kong", "ign": "nightfury"}]}, {"team": "Kopitiam", "school": "ITE College Central", "school_type": "Institute of Technical Education", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Soh Guan Sheng", "ign": "Teh o siu dai#gina"}, {"role": "Player 2", "name": "Mohamed Afiq Ali Bin Ashraf Ali", "ign": "NRG Teh Ais ち#ZynX"}, {"role": "Player 3", "name": "Xavier Yam Zhi Xuan", "ign": "DarkWolf#Kiba"}, {"role": "Player 4", "name": "Pearlynn Tan Shiya", "ign": "Your EKitten#6769"}, {"role": "Player 5", "name": "XIE XIN", "ign": "Night#Tzy"}]}, {"team": "GoatKith", "school": "River Valley High School (Junior College)", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Okith Nethula Hapuarachchi", "ign": "ShadowsFuri#GGEZ"}, {"role": "Player 2", "name": "Shawn lim shuen jun", "ign": "jjjunshawn#4811"}, {"role": "Player 3", "name": "Ong Jing Heng Hayden", "ign": "Insurgent"}, {"role": "Player 4", "name": "Goh Keng Yi", "ign": "Zynx#huh"}, {"role": "Player 5", "name": "Chen Zeyu", "ign": "ZeCzy#6874"}]}, {"team": "Tung Tung Disciples", "school": "St. Joseph's Institution (Junior College)", "school_type": "Junior College", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Bryce Oswald Sutedja", "ign": "Star King Kirito #crow"}, {"role": "Player 2", "name": "Lee Xuan Le", "ign": "Obesefrog27#XL27"}, {"role": "Player 3", "name": "Hamdan Rasyikin Bin Imran", "ign": "womperss #womp"}, {"role": "Player 4", "name": "Arfan Daris Bin Mohamed Sani", "ign": "Almighty Master #baka"}, {"role": "Player 5", "name": "Koh Wen Kai", "ign": "wenaki #cream"}]}, {"team": "SP jokers", "school": "Singapore Polytechnic (SP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Ted Ayobami Aw Oyintiloye", "ign": "Alphatrix#0104"}, {"role": "Player 2", "name": "Ashton Tang", "ign": "Yoruoniichan#6940"}, {"role": "Player 3", "name": "Ethan Tan Jia Sheng", "ign": "DIS 1 GOT IT#1337"}, {"role": "Player 4", "name": "Ang Li Zhe Brayan", "ign": "Sg xs#6969"}, {"role": "Player 5", "name": "YAO YUXUAN", "ign": "Kfc pigeon"}]}, {"team": "Jinggg", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Aalisha Mika Choong Shi Rou", "ign": "atsumu miya#aali"}, {"role": "Player 2", "name": "Ethan Chung", "ign": "Okonomiyaki#FOOD"}, {"role": "Player 3", "name": "Teo Wen Xun Reyes", "ign": "reyes9288#REYES"}, {"role": "Player 4", "name": "Htet Myat Aung", "ign": "Shiroha#Naruse"}, {"role": "Player 5", "name": "Sim wen Jye Timothy", "ign": "memeboitimo#9941"}]}, {"team": "YU HUI", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Lim Yi Heng", "ign": "CZPS#08080"}, {"role": "Player 2", "name": "Travis Tan Li Chuan", "ign": "Kanadeツ#amaia"}, {"role": "Player 3", "name": "Maitri Tay Kwang Yu", "ign": "CloudHushtail#23400"}, {"role": "Player 4", "name": "Joshua Ooi Kang Yu", "ign": "ItsDaJosh#1121"}, {"role": "Player 5", "name": "Cheryl Ng Jing Xuan", "ign": "monkey see#mio"}]}, {"team": "Trollers", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Liang Zeren Daryl", "ign": "DiamondCubers#clar"}, {"role": "Player 2", "name": "Toh Ming Ze Donovan", "ign": "셰릴린#1207"}, {"role": "Player 3", "name": "Jonty Tirtoredjo", "ign": "raw14olvl#net12"}, {"role": "Player 4", "name": "Liew Shaw Yoong", "ign": "可愛の小影子 #蛋糕卡哇伊"}, {"role": "Player 5", "name": "Arnav Karthik Chilukuri", "ign": "Kaegaa#MST"}]}, {"team": "Tanzo n friends", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "tanzo john mcrol arong", "ign": "TANZO#00001"}, {"role": "Player 2", "name": "Sim Jing Lun Gareth", "ign": "boodalinga#4232"}, {"role": "Player 3", "name": "Klyven Chan Kai Xuan", "ign": "tickles ur toes#devo"}, {"role": "Player 4", "name": "Lee Jun Le", "ign": "ntuc apple#1097"}, {"role": "Player 5", "name": "Raffaele Nathan Trisoeranto", "ign": "Kazuha#losts"}]}, {"team": "Silly Goobers", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Russell Lim Yong Wen", "ign": "XH4MSTER USER#777"}, {"role": "Player 2", "name": "Song Yi Jie", "ign": "feelmetho#hesi"}, {"role": "Player 3", "name": "Ong Wen Ze", "ign": "little timmothy#yuh"}, {"role": "Player 4", "name": "Jason Phang Shen Yi", "ign": "EROME USER #666"}, {"role": "Player 5", "name": "Ng Jun Xiang, Braylon", "ign": "istrokemykkb#bray"}]}, {"team": "The Shapes", "school": "Singapore Polytechnic (SP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Chen Hua Ao", "ign": "Galactu808#1352"}, {"role": "Player 2", "name": "Jayden Chua", "ign": "Jcpop#G2WIN"}, {"role": "Player 3", "name": "Ang fu ping", "ign": "Textured#top1"}, {"role": "Player 4", "name": "Bryan Ong Meng Fong", "ign": "im a goofydingus#bum"}, {"role": "Player 5", "name": "senthil nathan mruthulan", "ign": "Tery#immo3"}]}, {"team": "RP2512", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "MAX TEO RUI FENG", "ign": "Gingken#1234"}, {"role": "Player 2", "name": "Ignatius Kang Zhang Xue", "ign": "iggy#xmms"}, {"role": "Player 3", "name": "Keith Lim", "ign": "cactus plant#JIHYO"}, {"role": "Player 4", "name": "Xylon Quah Yi Ren", "ign": "primus atXmiQ #愛 死神"}, {"role": "Player 5", "name": "Audris Chng", "ign": "kazato#vlr"}]}, {"team": "deadly farts", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Elyas Bin Mohamed Effendi", "ign": "tungtungsahurrr"}, {"role": "Player 2", "name": "Andi Ong Boon Rei", "ign": "AXD"}, {"role": "Player 3", "name": "Moh Chern Syn", "ign": "InsomniaC"}, {"role": "Player 4", "name": "Wong Hong Run", "ign": "KaozhuHR"}, {"role": "Player 5", "name": "Eiffel Lai pin Sean", "ign": "hippo222uwu"}]}, {"team": "BBC", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Oh jia wei", "ign": "Darkussy#hmu"}, {"role": "Player 2", "name": "Lim Jun boon", "ign": "白白胖胖的猪#白白胖胖"}, {"role": "Player 3", "name": "Mohamed Izack Mikhail Khan", "ign": "juliet#esh"}, {"role": "Player 4", "name": "Leong Chern Teng", "ign": "zombiezanc#VIBE"}, {"role": "Player 5", "name": "HO ZHI SHEN", "ign": "CANYOUBUYMEGUN99#KNNCB"}]}, {"team": "LARP", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Sander Cael Feng", "ign": "NerissasJailbird#r4v3n"}, {"role": "Player 2", "name": "Stanson Heng Yongcheng", "ign": "我爱李荣浩#CHINA"}, {"role": "Player 3", "name": "Muhammad Harith bin Sabarudin", "ign": "ORB#JMN"}, {"role": "Player 4", "name": "Goh Yu Feng", "ign": "Goldbee#crazy"}, {"role": "Player 5", "name": "Lee Boon Hwee Lydia", "ign": "lydxallex#iiwii"}]}, {"team": "campusok", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Mooi Chung Yaen Declan", "ign": "list#OPer"}, {"role": "Player 2", "name": "Cheong Tian Xiang Elton", "ign": "Loose#DACA"}, {"role": "Player 3", "name": "Elson Ong Jin Yi", "ign": "APK nexox#haram"}, {"role": "Player 4", "name": "Karikalan Niranjan", "ign": "707#annts"}, {"role": "Player 5", "name": "Li Chuqi", "ign": "sub 3 jester#MAXX"}]}, {"team": "Javis Gan", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "ZHU RUIYI", "ign": "hide on bush#krina"}, {"role": "Player 2", "name": "Javis Gan Min Feng", "ign": "woopster#9000"}, {"role": "Player 3", "name": "Aryan Ram Prashad", "ign": "cotton#p1ckr"}, {"role": "Player 4", "name": "Dewa Richard Tan Shu Hui", "ign": "Banana#dewwas"}, {"role": "Player 5", "name": "Ethan Phang", "ign": "kwii#8719"}]}, {"team": "sp", "school": "Singapore Polytechnic (SP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Muhammad Haizad Bin Abdul Kadar", "ign": "cryn#zad"}, {"role": "Player 2", "name": "Esmonde Farm Rui Siang", "ign": "EDG ESMONDE#5555"}, {"role": "Player 3", "name": "Julian Lim", "ign": "Juna#AsaBM"}, {"role": "Player 4", "name": "Ho Zi Cheng", "ign": "oreo#hzc"}, {"role": "Player 5", "name": "Edwin Lim Yu Cong", "ign": "skylar#雲雲雲"}]}, {"team": "Chili Tomato", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Song Fuchao", "ign": "Asanagi Yori#best"}, {"role": "Player 2", "name": "Nicole Wong Jia Yu", "ign": "wisp#whorr"}, {"role": "Player 3", "name": "Lee Jin Hui", "ign": "Yakipan #727"}, {"role": "Player 4", "name": "idris bin mohamed effendi", "ign": "potatoos#cat"}, {"role": "Player 5", "name": "Yan Xin Xiang", "ign": "Splaz#haha"}]}, {"team": "5 little piggies", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Elvis Lim Zhi Hao", "ign": "Teddy#elvis"}, {"role": "Player 2", "name": "Ho Zhan Yi", "ign": "Pyrix#zzz"}, {"role": "Player 3", "name": "Isaac Neoh Kai Cheng", "ign": "MEOWWOOFRAWR#SYNX"}, {"role": "Player 4", "name": "Victor Toh Yue De", "ign": "zucleon#God"}, {"role": "Player 5", "name": "Yap Yao Rong Rodman", "ign": "MTV Vera#0504"}]}, {"team": "Funsquad", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic", "status": "Qualifier", "players": [{"role": "Team Leader", "name": "Vonce Chew", "ign": "m0nesyfan13#8008"}, {"role": "Player 2", "name": "Jaydon Peh Jie En", "ign": "pje#svt13"}, {"role": "Player 3", "name": "Jerel Heng Jay Hang", "ign": "猴子喜欢吃西瓜#555"}, {"role": "Player 4", "name": "Mohamed Azrul Amri Bin Mohamed Ali", "ign": "sinullcat#jiari"}, {"role": "Player 5", "name": "Steven Kang Kai Lun", "ign": "Reverie#1905"}]}, {"team": "NUS", "school": "National University of Singapore (NUS)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Xavier Lai Sheng Feng", "ign": "kanzen kanzen #kzn"}, {"role": "Player 2", "name": "Alvin Ong Jun Rong", "ign": "AAAAAAAAAAAAAAAA#alfin"}, {"role": "Player 3", "name": "Leroy Wong Yan Zhe", "ign": "yanxy#leroy"}, {"role": "Player 4", "name": "Tay Siang Jet", "ign": "Conk#cccc"}, {"role": "Player 5", "name": "Chua Wei Shao, Jorgen", "ign": "JJJJJJJJJJJJJJJJ#mstk"}]}, {"team": "Kittens", "school": "Nanyang Technological University (NTU)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "KONG ZI HAO", "ign": "RingoBodoh#ZHK02"}, {"role": "Player 2", "name": "KEVIN LEE ZHI HONG", "ign": "Kerveoj#joey"}, {"role": "Player 3", "name": "Aw Yong Ting Han", "ign": "mantou#333"}, {"role": "Player 4", "name": "Trevor Tan", "ign": "Finally#trev"}, {"role": "Player 5", "name": "Benjamin Teo Hong Xuan", "ign": "WaduBen#7130"}]}, {"team": "9G", "school": "Singapore Management University (SMU)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "JARED LOW KIEN YE", "ign": "9G mayhaps #spwm"}, {"role": "Player 2", "name": "Yeo Choon Hon", "ign": "Swicy #xanny"}, {"role": "Player 3", "name": "Lu Jia Hong", "ign": "乂woodz乂#0000"}, {"role": "Player 4", "name": "Ethan Chan", "ign": "9G FLOWST #etcn"}, {"role": "Player 5", "name": "Ian Tan", "ign": "9G yanyan #micro"}]}, {"team": "SIM", "school": "Singapore Institute of Management (SIM)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Joshua Amarjeet Magherra", "ign": "BYD Sealion 7 #mag"}, {"role": "Player 2", "name": "Kelly Jamie Chang", "ign": "Quovie#NSX"}, {"role": "Player 3", "name": "Puriyapan Puriwat", "ign": "宿星審判#Maxis"}, {"role": "Player 4", "name": "Rivarez Kaizer Alezandro Ocampo", "ign": "womp womp#jas"}, {"role": "Player 5", "name": "Rivarez Kurtt Alezandro Ocampo", "ign": "Eleos#Zeph"}]}, {"team": "SUTD Team", "school": "Singapore University of Technology and Design (SUTD)", "school_type": "University", "status": "Direct to Playoffs", "players": [{"role": "Team Leader", "name": "Caponpon Tonie Enriquez", "ign": "Fernie #Igloo"}, {"role": "Player 2", "name": "Daryl Lim", "ign": "hikibi #0202"}, {"role": "Player 3", "name": "Jun Leng Poh", "ign": "justlose #great"}, {"role": "Player 4", "name": "Lucas", "ign": "Tan"}, {"role": "Player 5", "name": "Ahmad Naqib bin Razak", "ign": "naqssss#ZINA"}]}], "sf6": [{"name": "Neo Jia Yu", "ign": "skele", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic"}, {"name": "Tan Yan Seng", "ign": "ANSLantern", "school": "Singapore Institute of Management (SIM)", "school_type": "University"}, {"name": "KOH MENG HONG, ETHAN", "ign": "Arita", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic"}, {"name": "Daniel Tan Liang De", "ign": "ppman", "school": "National University of Singapore (NUS)", "school_type": "University"}, {"name": "gavrel saw you lin", "ign": "bravery", "school": "Singapore Institute of Management (SIM)", "school_type": "University"}, {"name": "Loh Jing Kai Bryan", "ign": "BryantheONI", "school": "Nanyang Technological University (NTU)", "school_type": "University"}, {"name": "Eugene aw wei jie", "ign": "Ene00", "school": "Singapore Institute of Technology (SIT)", "school_type": "University"}, {"name": "Marius Ong Li Hwi", "ign": "MariTzy", "school": "Singapore Polytechnic (SP)", "school_type": "Polytechnic"}, {"name": "Yap Shane Eu", "ign": "Blocky Stiffy", "school": "Republic Polytechnic (RP)", "school_type": "Polytechnic"}, {"name": "Addison Kang Jun Loong", "ign": "Fortresstrap", "school": "Singapore Institute of Technology (SIT)", "school_type": "University"}, {"name": "Muhammad Khairul Rifky Bin Hairy", "ign": "DolphinSoup", "school": "Singapore University of Social Sciences (SUSS)", "school_type": "University"}, {"name": "Mohammad Hazif Bin Mohammad Raffe", "ign": "JabWaff", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic"}, {"name": "Wang Yihe", "ign": "拉比林斯只有C", "school": "Singapore University of Technology and Design (SUTD)", "school_type": "University"}, {"name": "Wong Wheaton", "ign": "PurpleKey", "school": "Nanyang Academy of Fine Arts (NAFA)", "school_type": "Nanyang Academy of Fine Arts (NAFA)"}, {"name": "Chan Hong Nash", "ign": "Nebsu", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic"}, {"name": "Omar Zein Bin Azmi", "ign": "stein06", "school": "ITE College Central", "school_type": "Institute of Technical Education"}, {"name": "Bestian Tan Guan Cong", "ign": "Puzzles", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic"}, {"name": "Garreth Wong Yu Cheng", "ign": "Yusuke", "school": "Nanyang Polytechnic (NYP)", "school_type": "Polytechnic"}, {"name": "Gao Ming", "ign": "Fuko", "school": "Temasek Polytechnic (TP)", "school_type": "Polytechnic"}, {"name": "Voo Shao Hui, Luis", "ign": "Reissu", "school": "Singapore Institute of Technology (SIT)", "school_type": "University"}, {"name": "Sim Jing Jie Gabriel", "ign": "CuriousLabubu67", "school": "Ngee Ann Polytechnic (NP)", "school_type": "Polytechnic"}]};
+
+let activeGame   = 'mlbb';
+let activeFilter = 'all';
+let searchQuery  = '';
+
+function typeClass(t) {
+  if (t === 'Institute of Technical Education') return 'ite';
+  if (t === 'Junior College')  return 'jc';
+  if (t === 'Polytechnic')     return 'poly';
+  if (t === 'University')      return 'uni';
+  return 'other';
+}
+function typeLabel(t) {
+  if (t === 'Institute of Technical Education') return 'ITE';
+  if (t === 'Junior College')  return 'JC';
+  if (t === 'Polytechnic')     return 'POLY';
+  if (t === 'University')      return 'UNI';
+  return t.substring(0,6).toUpperCase();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function buildTeamCard(team, game) {
+  const tc = typeClass(team.school_type);
+  const tl = typeLabel(team.school_type);
+  const isDirect = team.status === 'Direct to Playoffs';
+  const statusLabel = isDirect ? 'Direct to Playoffs' : 'Qualifier';
+  const statusClass = isDirect ? 'direct' : 'qualifier';
+
+  const playersHtml = team.players.map(p => {
+    const isLeader = p.role === 'Team Leader';
+    const roleLabel = isLeader ? 'LEADER' : p.role.replace('Player ','P');
+    return `<div class="player-row">
+      <span class="player-role${isLeader?' leader':''}">${escHtml(roleLabel)}</span>
+      <span class="player-name">${escHtml(p.name)}</span>
+      <span class="player-ign">${escHtml(p.ign || '')}</span>
+    </div>`;
+  }).join('');
+
+  return `<div class="card ${game}" data-school-type="${escHtml(team.school_type)}">
+    <div class="card-header">
+      <div>
+        <div class="team-name">${escHtml(team.team)}</div>
+        <div class="school-name">${escHtml(team.school)}</div>
+        <span class="status-badge ${statusClass}">${statusLabel}</span>
+      </div>
+      <span class="school-tag ${tc}">${tl}</span>
+    </div>
+    <div class="players">${playersHtml}</div>
+  </div>`;
+}
+
+function buildSf6Card(player) {
+  const tc = typeClass(player.school_type);
+  const tl = typeLabel(player.school_type);
+  return `<div class="card sf6 solo-card" data-school-type="${escHtml(player.school_type)}">
+    <div class="card-header">
+      <div>
+        <div class="team-name">${escHtml(player.name)}</div>
+        <div class="school-name">${escHtml(player.school)}</div>
+      </div>
+      <span class="school-tag ${tc}">${tl}</span>
+    </div>
+    <div class="players">
+      <div class="player-row">
+        <span class="player-role leader">IGN</span>
+        <span class="player-name">${escHtml(player.ign || '—')}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function normalize(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g,''); }
+
+function matches(item, q) {
+  if (!q) return true;
+  const haystack = normalize([
+    item.team || item.name,
+    item.school,
+    ...(item.players || []).flatMap(p => [p.name, p.ign])
+  ].join(' '));
+  return q.split(/\s+/).every(word => haystack.includes(normalize(word)));
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const q = searchQuery.trim().toLowerCase();
+
+  let items, cardFn;
+  if (activeGame === 'mlbb') {
+    items = DATA.mlbb; cardFn = t => buildTeamCard(t, 'mlbb');
+  } else if (activeGame === 'valo') {
+    items = DATA.valo; cardFn = t => buildTeamCard(t, 'valo');
+  } else {
+    items = DATA.sf6;  cardFn = buildSf6Card;
+  }
+
+  let filtered = items.filter(item => {
+    if (activeFilter !== 'all' && item.school_type !== activeFilter) return false;
+    if (q && !matches(item, q)) return false;
+    return true;
+  });
+
+  const meta = document.getElementById('results-meta');
+  meta.textContent = filtered.length === 0
+    ? 'No results'
+    : `${filtered.length} ${activeGame === 'sf6' ? 'player' : 'team'}${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty">
+      <div class="empty-icon">🔍</div>
+      <h3>No results found</h3>
+      <p>Try a different name, IGN or school</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(cardFn).join('');
+}
+
+// Events
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeGame = btn.dataset.game;
+    searchQuery = '';
+    document.getElementById('search').value = '';
+    activeFilter = 'all';
+    document.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === 'all');
+    });
+    // Hide JC filter for SF6 (no JC in SF6)
+    document.querySelector('.chip[data-filter="Junior College"]').style.display =
+      activeGame === 'sf6' ? 'none' : '';
+    render();
+  });
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    render();
+  });
+});
+
+let searchTimeout;
+document.getElementById('search').addEventListener('input', e => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    searchQuery = e.target.value;
+    render();
+  }, 120);
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>
